@@ -27,11 +27,18 @@
 
 ### Bug fixes and refinements
 
-- `dgengamma` now more robust near the log-normal special case (issue
+- Initialisation of
+  [`flexsurvspline()`](https://chjackson.github.io/flexsurv/reference/flexsurvspline.md)
+  models with left-truncation now more robust
+  ([\#217](https://github.com/chjackson/flexsurv/issues/217)).
+
+- [`dgengamma()`](https://chjackson.github.io/flexsurv/reference/GenGamma.md)
+  now more robust near the log-normal special case (issue
   [\#221](https://github.com/chjackson/flexsurv/issues/221), PR
   [\#222](https://github.com/chjackson/flexsurv/issues/222))
 
-- Corrected likelihood derivatives for right-truncated `flexsurvreg`
+- Corrected likelihood derivatives for right-truncated
+  [`flexsurvreg()`](https://chjackson.github.io/flexsurv/reference/flexsurvreg.md)
   models, which improves convergence (issue
   [\#219](https://github.com/chjackson/flexsurv/issues/219), PR
   [\#220](https://github.com/chjackson/flexsurv/issues/220)).
@@ -45,7 +52,9 @@
   `start` ([\#225](https://github.com/chjackson/flexsurv/issues/225),
   [\#226](https://github.com/chjackson/flexsurv/issues/226)).
 
-- In `standsurv`, corrections to bootstrap standard errors for contrasts
+- In
+  [`standsurv()`](https://chjackson.github.io/flexsurv/reference/standsurv.md),
+  corrections to bootstrap standard errors for contrasts
   ([\#227](https://github.com/chjackson/flexsurv/issues/227),
   [\#228](https://github.com/chjackson/flexsurv/issues/228)), behaviour
   with ancillary covariates
