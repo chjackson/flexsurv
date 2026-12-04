@@ -1,5 +1,5 @@
 
-# Version 2.4.0 (2026-11-19)
+# Version 2.4.0 (2026-12-07)
 
 ## New features
 
@@ -39,6 +39,7 @@
   #230) and weighted standardisation with all-cause hazard
   (#231, #232).
 
+* Gompertz fitting more stable near `shape=0` (#234).
 
 ## Documentation improvements
 
@@ -54,10 +55,6 @@
   covariate effects.
   
 * Miscellaneous minor documentation improvements.
-
-
-
-
 
 
 # Version 2.3.2 (2024-08-16)
