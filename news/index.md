@@ -1,6 +1,6 @@
 # Changelog
 
-## Version 2.4.0 (2026-11-19)
+## Version 2.4.0 (2026-12-07)
 
 ### New features
 
@@ -63,6 +63,9 @@
   weighted standardisation with all-cause hazard
   ([\#231](https://github.com/chjackson/flexsurv/issues/231),
   [\#232](https://github.com/chjackson/flexsurv/issues/232)).
+
+- Gompertz fitting more stable near `shape=0`
+  ([\#234](https://github.com/chjackson/flexsurv/issues/234)).
 
 ### Documentation improvements
 
