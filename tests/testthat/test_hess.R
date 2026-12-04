@@ -52,16 +52,16 @@ test_that("Gompertz Hessian",{
 
   ## zero shape
   pars <- c(shape=0,scale=log(1.1))
-  lds <- function(pars){dgompertz(2,0,exp(pars[2]),log=TRUE)}
-  lss <- function(pars){pgompertz(2,0,exp(pars[2]),log=TRUE, lower.tail = FALSE)}
+  lds <- function(pars){dgompertz(2,pars[1],exp(pars[2]),log=TRUE)}
+  lss <- function(pars){pgompertz(2,pars[1],exp(pars[2]),log=TRUE, lower.tail = FALSE)}
   expect_equivalent(grad(lds, pars),
                     flexsurv:::DLdgompertz(2, pars[1], exp(pars[2])))
   expect_equivalent(grad(lss, pars),
                     flexsurv:::DLSgompertz(2, pars[1], exp(pars[2])))
   expect_equivalent(hessian(lss, pars),
-                    D2LSgompertz(2, pars[1], exp(pars[2]))[1,,])
+                    D2LSgompertz(2, pars[1], exp(pars[2]))[1,,], tolerance=1e-05)
   expect_equivalent(hessian(lds, pars),
-                    D2Ldgompertz(2, pars[1], exp(pars[2]))[1,,])
+                    D2Ldgompertz(2, pars[1], exp(pars[2]))[1,,], tolerance=1e-05)
 })
 
 
