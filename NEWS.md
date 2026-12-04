@@ -19,10 +19,13 @@
 
 ## Bug fixes and refinements
 
-* `dgengamma` now more robust near the log-normal special case (issue
+* Initialisation of `flexsurvspline()` models with left-truncation now
+  more robust (#217).
+
+* `dgengamma()` now more robust near the log-normal special case (issue
   #221, PR #222)
 
-* Corrected likelihood derivatives for right-truncated `flexsurvreg`
+* Corrected likelihood derivatives for right-truncated `flexsurvreg()`
   models, which improves convergence (issue #219, PR #220).
 
 * Bug fix for models with both background hazard (`bhazard`) and
@@ -31,7 +34,7 @@
 * Bug fix for `summary(type=hazard)` when conditioning on survival to
   `start` (#225, #226).
 
-* In `standsurv`, corrections to bootstrap standard errors for
+* In `standsurv()`, corrections to bootstrap standard errors for
   contrasts (#227, #228), behaviour with ancillary covariates (#229,
   #230) and weighted standardisation with all-cause hazard
   (#231, #232).
