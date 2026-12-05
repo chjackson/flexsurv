@@ -501,15 +501,20 @@ flexsurv.splineinits <- function(t=NULL, mf, mml, aux)
     Y[,"status"] <- ifelse(Y[,"status"]==1, 1, 0)
     X <- mml[[1]][,-1,drop=FALSE]
    
-    ## Fit the Cox model to all observations, so that the risk sets are
-    ## correct (in particular with left-truncated / counting-process data).
-    ## Then regress the empirical log cumulative hazard on the spline basis
+    ## Regress the empirical log cumulative hazard on the spline basis
     ## using only the uncensored observations, unless < 5 of those, in
     ## which case use all.
+    ## With left-truncated / counting-process data, the Cox model is fitted
+    ## to all observations, so that the risk sets are correct.  Otherwise
+    ## the Cox model is fitted to the same observations as the regression.
+    ## This is the method used before flexsurv 2.4, kept so that fits to
+    ## data without delayed entry are unchanged.
+    counting <- identical(attr(Y, "type"), "counting")
     ok <- Y[,"start"] < Y[,"stop"]
     dead <- Y[,"status"]==1
     inc <- if (sum(dead) >= 5) dead else rep(TRUE, nrow(Y))
     inc <- inc & ok
+    coxinc <- if (counting) ok else inc
 
     ## Estimate empirical cumulative hazard for each observation
     formdat <- as.data.frame(cbind(Y, X, weights=model.extract(mf, "weights")))
@@ -520,15 +525,17 @@ flexsurv.splineinits <- function(t=NULL, mf, mml, aux)
         form <- paste(form, paste(paste0("X", 1:ncol(X)), collapse=" + "))
     }
     else form <- paste(form, "1")
-    cox <- coxph(as.formula(form), weights=weights, data=formdat[ok,])
+    cox <- coxph(as.formula(form), weights=weights, data=formdat[coxinc,])
 
     if (ncol(X)>0){
         newdata <- as.data.frame(matrix(rep(0, ncol(X)), nrow=1))
         names(newdata) <- paste0("X", 1:ncol(X))
         surv <- survfit(cox, newdata=newdata)
-        beta <- coef(cox)
-        beta[is.na(beta)] <- 0
-        lp <- as.numeric(X[inc,,drop=FALSE] %*% beta)
+        if (counting) {
+            beta <- coef(cox)
+            beta[is.na(beta)] <- 0
+            lp <- as.numeric(X[inc,,drop=FALSE] %*% beta)
+        } else lp <- cox$linear.predictors
     } else {
         surv <- survfit(cox)
         lp <- 0
@@ -551,14 +558,21 @@ flexsurv.splineinits <- function(t=NULL, mf, mml, aux)
     ## quadratic programming
     Xq <- cbind(b, X[inc,,drop=FALSE])
     ## Points at which the monotonicity constraint is imposed: the
-    ## observed x, with the smallest and largest of those that are used
-    ## in the regression pushed slightly outwards
+    ## observed x, with the smallest and largest of those pushed slightly
+    ## outwards.  With counting-process data, these are the smallest and
+    ## largest of those used in the regression.
     kx <- x
-    xfin <- ifelse(is.finite(logH), x, NA)
-    imin <- which.min(xfin); imax <- which.max(xfin)
-    kr <- x[imax] - x[imin]
-    kx[imin] <- x[imin] - 0.01*kr
-    kx[imax] <- x[imax] + 0.01*kr
+    if (counting) {
+        xfin <- ifelse(is.finite(logH), x, NA)
+        imin <- which.min(xfin); imax <- which.max(xfin)
+        kr <- x[imax] - x[imin]
+        kx[imin] <- x[imin] - 0.01*kr
+        kx[imax] <- x[imax] + 0.01*kr
+    } else {
+        kr <- diff(range(x))
+        kx[1] <- x[1] - 0.01*kr
+        kx[length(kx)] <- x[length(kx)] + 0.01*kr
+    }
     db <- if (!is.null(aux$knots)) dbasis(aux$knots, kx, spline=aux$spline) else cbind(0, kx)
     dXq <- cbind(db, matrix(0, nrow=nrow(db), ncol=ncol(X)))
     nints <- length(mml)-1
