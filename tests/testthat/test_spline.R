@@ -166,6 +166,15 @@ test_that("spline initialization uses attained age with delayed entry", {
     expect_gt(fit$loglik, reference$loglik)
 })
 
+test_that("counting-process data with zero start times fit identically to right-censored data", {
+    for (sc in c("hazard", "odds")) {
+        a <- flexsurvspline(Surv(recyrs, censrec) ~ group, data=bc, k=1, scale=sc)
+        b <- flexsurvspline(Surv(rep(0, nrow(bc)), recyrs, censrec) ~ group, data=bc, k=1, scale=sc)
+        expect_identical(coef(a), coef(b))
+        expect_identical(a$res, b$res)
+    }
+})
+
 test_that("Spline models with weighting",{
     wt <- rep(1, nrow(bc)); wt[1:30] <- 2
     spl <- flexsurvspline(Surv(recyrs, censrec) ~ 1, data=bc, k=0, weights=wt)

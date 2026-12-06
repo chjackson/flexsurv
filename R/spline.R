@@ -508,8 +508,10 @@ flexsurv.splineinits <- function(t=NULL, mf, mml, aux)
     ## to all observations, so that the risk sets are correct.  Otherwise
     ## the Cox model is fitted to the same observations as the regression.
     ## This is the method used before flexsurv 2.4, kept so that fits to
-    ## data without delayed entry are unchanged.
-    counting <- identical(attr(Y, "type"), "counting")
+    ## data without delayed entry are unchanged.  Counting-process data
+    ## with all start times zero, e.g. Surv(0, t, d), are treated the same
+    ## as Surv(t, d).
+    counting <- identical(attr(Y, "type"), "counting") && any(Y[,"start"] > 0)
     ok <- Y[,"start"] < Y[,"stop"]
     dead <- Y[,"status"]==1
     inc <- if (sum(dead) >= 5) dead else rep(TRUE, nrow(Y))
