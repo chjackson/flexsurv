@@ -43,7 +43,7 @@
 <h3 id="new-features-2-4-0">New features<a class="anchor" aria-label="anchor" href="#new-features-2-4-0"></a></h3>
 <ul><li><p>Utility <code><a href="../reference/custom_pexp.html">custom_pexp()</a></code> to enable a piecewise-constant hazard model with any time cuts to be used as a custom distribution in <code><a href="../reference/flexsurvreg.html">flexsurvreg()</a></code>.</p></li>
 <li><p>Added <code>t0</code> arguments to <code><a href="../reference/pmatrix.fs.html">pmatrix.fs()</a></code> and <code><a href="../reference/totlos.fs.html">totlos.fs()</a></code> to allow prediction of transition probabilities and total length of stay for periods starting at times other than 0.</p></li>
-<li><p>Robustified standard errors in weighted estimation for specific parametric models (those with analytic likelihood derivatives: exponential, Weibull, Gompertz and hazard spline)</p></li>
+<li><p>Robustified standard errors in weighted estimation for some parametric models, specifically, those with analytic likelihood derivatives: exponential, Weibull, Gompertz and hazard spline.</p></li>
 <li><p><code>B</code> argument added to <code><a href="../reference/predict.flexsurvreg.html">predict.flexsurvreg()</a></code> (<a href="https://github.com/chjackson/flexsurv/issues/197" class="external-link">#197</a>).</p></li>
 </ul></div>
 <div class="section level3">
@@ -53,8 +53,9 @@
 <li><p>Corrected likelihood derivatives for right-truncated <code><a href="../reference/flexsurvreg.html">flexsurvreg()</a></code> models, which improves convergence (issue <a href="https://github.com/chjackson/flexsurv/issues/219" class="external-link">#219</a>, PR <a href="https://github.com/chjackson/flexsurv/issues/220" class="external-link">#220</a>).</p></li>
 <li><p>Bug fix for models with both background hazard (<code>bhazard</code>) and delayed entry (issue <a href="https://github.com/chjackson/flexsurv/issues/223" class="external-link">#223</a>, PR <a href="https://github.com/chjackson/flexsurv/issues/224" class="external-link">#224</a>).</p></li>
 <li><p>Bug fix for <code>summary(type=hazard)</code> when conditioning on survival to <code>start</code> (<a href="https://github.com/chjackson/flexsurv/issues/225" class="external-link">#225</a>, <a href="https://github.com/chjackson/flexsurv/issues/226" class="external-link">#226</a>).</p></li>
-<li><p>In <code><a href="../reference/standsurv.html">standsurv()</a></code>, corrections to bootstrap standard errors for contrasts (<a href="https://github.com/chjackson/flexsurv/issues/227" class="external-link">#227</a>, <a href="https://github.com/chjackson/flexsurv/issues/228" class="external-link">#228</a>), behaviour with ancillary covariates (<a href="https://github.com/chjackson/flexsurv/issues/229" class="external-link">#229</a>, <a href="https://github.com/chjackson/flexsurv/issues/230" class="external-link">#230</a>) and weighted standardisation with all-cause hazard (<a href="https://github.com/chjackson/flexsurv/issues/231" class="external-link">#231</a>, <a href="https://github.com/chjackson/flexsurv/issues/232" class="external-link">#232</a>).</p></li>
+<li><p>In <code><a href="../reference/standsurv.html">standsurv()</a></code>, corrections to bootstrap standard errors for contrasts (<a href="https://github.com/chjackson/flexsurv/issues/227" class="external-link">#227</a>, <a href="https://github.com/chjackson/flexsurv/issues/228" class="external-link">#228</a>), behaviour with ancillary covariates (<a href="https://github.com/chjackson/flexsurv/issues/229" class="external-link">#229</a>, <a href="https://github.com/chjackson/flexsurv/issues/230" class="external-link">#230</a>), weighted standardisation with all-cause hazard (<a href="https://github.com/chjackson/flexsurv/issues/231" class="external-link">#231</a>, <a href="https://github.com/chjackson/flexsurv/issues/232" class="external-link">#232</a>), and confidence intervals other than 95% (<a href="https://github.com/chjackson/flexsurv/issues/195" class="external-link">#195</a>).</p></li>
 <li><p>Gompertz fitting more stable near <code>shape=0</code> (<a href="https://github.com/chjackson/flexsurv/issues/234" class="external-link">#234</a>).</p></li>
+<li><p>Fix for <code>summary(...,cross=FALSE,tidy=FALSE)</code> (<a href="https://github.com/chjackson/flexsurv/issues/198" class="external-link">#198</a>).</p></li>
 </ul></div>
 <div class="section level3">
 <h3 id="documentation-improvements-2-4-0">Documentation improvements<a class="anchor" aria-label="anchor" href="#documentation-improvements-2-4-0"></a></h3>
@@ -65,7 +66,8 @@
 </ul></li>
 <li><p>Corrections and clarifications for the table of models in <code><a href="../reference/flexsurvreg.html">help(flexsurvreg)</a></code> explaining the meaning of the sign of the covariate effects.</p></li>
 <li><p>Miscellaneous minor documentation improvements.</p></li>
-</ul></div>
+</ul><p>Thank you to all who have contributed code or reported issues for this version: <a href="https://github.com/bitowaqr" class="external-link">@bitowaqr</a> <a href="https://github.com/jarbet" class="external-link">@jarbet</a> <a href="https://github.com/algoria-contributions" class="external-link">@algoria-contributions</a> <a href="https://github.com/sciatro" class="external-link">@sciatro</a> <a href="https://github.com/bblodfon" class="external-link">@bblodfon</a> <a href="https://github.com/Alebarbar" class="external-link">@Alebarbar</a> <a href="https://github.com/jwb133" class="external-link">@jwb133</a> <a href="https://github.com/mikesweeting" class="external-link">@mikesweeting</a> (and anyone else who reported issues via email).</p>
+</div>
 </div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.3.2" id="version-232-2024-08-16">Version 2.3.2 (2024-08-16)<a class="anchor" aria-label="anchor" href="#version-232-2024-08-16"></a></h2><p class="text-muted">CRAN release: 2024-08-17</p>

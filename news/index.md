@@ -17,9 +17,9 @@
   to allow prediction of transition probabilities and total length of
   stay for periods starting at times other than 0.
 
-- Robustified standard errors in weighted estimation for specific
-  parametric models (those with analytic likelihood derivatives:
-  exponential, Weibull, Gompertz and hazard spline)
+- Robustified standard errors in weighted estimation for some parametric
+  models, specifically, those with analytic likelihood derivatives:
+  exponential, Weibull, Gompertz and hazard spline.
 
 - `B` argument added to
   [`predict.flexsurvreg()`](https://chjackson.github.io/flexsurv/reference/predict.flexsurvreg.md)
@@ -59,13 +59,18 @@
   [\#228](https://github.com/chjackson/flexsurv/issues/228)), behaviour
   with ancillary covariates
   ([\#229](https://github.com/chjackson/flexsurv/issues/229),
-  [\#230](https://github.com/chjackson/flexsurv/issues/230)) and
-  weighted standardisation with all-cause hazard
+  [\#230](https://github.com/chjackson/flexsurv/issues/230)), weighted
+  standardisation with all-cause hazard
   ([\#231](https://github.com/chjackson/flexsurv/issues/231),
-  [\#232](https://github.com/chjackson/flexsurv/issues/232)).
+  [\#232](https://github.com/chjackson/flexsurv/issues/232)), and
+  confidence intervals other than 95%
+  ([\#195](https://github.com/chjackson/flexsurv/issues/195)).
 
 - Gompertz fitting more stable near `shape=0`
   ([\#234](https://github.com/chjackson/flexsurv/issues/234)).
+
+- Fix for `summary(...,cross=FALSE,tidy=FALSE)`
+  ([\#198](https://github.com/chjackson/flexsurv/issues/198)).
 
 ### Documentation improvements
 
@@ -80,6 +85,17 @@
   explaining the meaning of the sign of the covariate effects.
 
 - Miscellaneous minor documentation improvements.
+
+Thank you to all who have contributed code or reported issues for this
+version: [@bitowaqr](https://github.com/bitowaqr)
+[@jarbet](https://github.com/jarbet)
+[@algoria-contributions](https://github.com/algoria-contributions)
+[@sciatro](https://github.com/sciatro)
+[@bblodfon](https://github.com/bblodfon)
+[@Alebarbar](https://github.com/Alebarbar)
+[@jwb133](https://github.com/jwb133)
+[@mikesweeting](https://github.com/mikesweeting) (and anyone else who
+reported issues via email).
 
 ## Version 2.3.2 (2024-08-16)
 

@@ -4,7 +4,7 @@ pkgdown_sha: ~
 articles:
   pdf: pdf.html
   standsurv: standsurv.html
-last_built: 2026-12-06T10:55Z
+last_built: 2026-12-07T12:47Z
 urls:
   reference: https://chjackson.github.io/flexsurv/reference
   article: https://chjackson.github.io/flexsurv/articles
