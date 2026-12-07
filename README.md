@@ -1,6 +1,6 @@
 # flexsurv <img src="man/figures/flexsurv_hex.png" width="120" height="120" align="right" />
 
-The [flexsurv](http://cran.r-project.org/package=flexsurv) R package for parametric survival and multi-state modelling.
+The [flexsurv](https://cran.r-project.org/package=flexsurv) R package for parametric survival and multi-state modelling.
 
 
 ## Key features
@@ -11,7 +11,7 @@ The [flexsurv](http://cran.r-project.org/package=flexsurv) R package for paramet
 
 * Covariates can be included using a (log-)linear model on any parameter of any distribution.  This typically defines an accelerated failure time or proportional hazards model.
 
-* Multi-state models for continuously-observed data can be defined by piecing together transition-specific parametric models of any kind.   (For intermittently-observed data, see instead the [msm](http://CRAN.R-project.org/package=msm) package.)
+* Multi-state models for continuously-observed data can be defined by piecing together transition-specific parametric models of any kind.   (For intermittently-observed data, see instead the [msm](https://CRAN.R-project.org/package=msm) package.)
 
 
 ## Learn more 
@@ -34,13 +34,13 @@ install.packages("flexsurv")
 
 ```r
 install.packages("devtools") # if devtools not already installed
-devtools::install_github('chjackson/flexsurv-dev')
+devtools::install_github('chjackson/flexsurv')
 ```
 
 <!-- badges: start -->
 [![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable)
 [![CRAN status](https://www.r-pkg.org/badges/version/flexsurv)](https://CRAN.R-project.org/package=flexsurv)
 [![](https://cranlogs.r-pkg.org/badges/flexsurv)](https://cran.rstudio.com/web/packages/flexsurv/index.html)
-[![R-CMD-check](https://github.com/chjackson/flexsurv-dev/workflows/R-CMD-check/badge.svg)](https://github.com/chjackson/flexsurv-dev/actions)
+[![R-CMD-check](https://github.com/chjackson/flexsurv/workflows/R-CMD-check/badge.svg)](https://github.com/chjackson/flexsurv/actions)
 [![Codecov test coverage](https://codecov.io/gh/chjackson/flexsurv/branch/master/graph/badge.svg)](https://app.codecov.io/gh/chjackson/flexsurv?branch=master)
 <!-- badges: end -->

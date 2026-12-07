@@ -45,7 +45,7 @@ jobs:
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::rcmdcheck
+          extra-packages: any::rcmdcheck ${{ matrix.config.cran && 'any::V8' || '' }}
           needs: check
 
       - uses: r-lib/actions/setup-tinytex@v2
@@ -54,8 +54,22 @@ jobs:
       - name: Install extra tools for CRAN-style check
         if: matrix.config.cran
         run: |
-          tlmgr install grfext ae courier listings
-          sudo apt-get update && sudo apt-get install -y poppler-utils qpdf ghostscript
+          # vignettes: grfext ae courier listings
+          # PDF manual (Rd.sty): inconsolata (zi4), times (psnfss), mathrsfs (jknapltx + rsfs)
+          tlmgr install grfext ae courier listings inconsolata psnfss jknapltx rsfs
+          sudo apt-get update && sudo apt-get install -y poppler-utils qpdf ghostscript tidy
+
+      - name: Show LaTeX errors from building the PDF manual
+        if: matrix.config.cran
+        continue-on-error: true
+        run: |
+          mkdir -p "$RUNNER_TEMP/rd2pdf" && cd "$RUNNER_TEMP/rd2pdf"
+          if ! R CMD Rd2pdf --no-preview --batch --force --no-clean --output=manual.pdf "$GITHUB_WORKSPACE"; then
+            echo "::group::LaTeX errors"
+            grep -n -A8 -E '^!|LaTeX Error|not found' .Rd2pdf*/Rd2.log || true
+            echo "::endgroup::"
+            exit 1
+          fi
 
       - uses: r-lib/actions/check-r-package@v2
         if: ${{ !matrix.config.cran }}
