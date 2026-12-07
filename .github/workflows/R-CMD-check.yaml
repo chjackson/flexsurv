@@ -13,7 +13,7 @@ jobs:
   R-CMD-check:
     runs-on: ${{ matrix.config.os }}
 
-    name: ${{ matrix.config.os }} (${{ matrix.config.r }})
+    name: ${{ matrix.config.os }} (${{ matrix.config.r }})${{ matrix.config.cran && ' as-cran' || '' }}
 
     strategy:
       fail-fast: false
@@ -24,6 +24,9 @@ jobs:
           - {os: ubuntu-latest,   r: 'devel', http-user-agent: 'release'}
           - {os: ubuntu-latest,   r: 'release'}
           - {os: ubuntu-latest,   r: 'oldrel-1'}
+          # Mimics CRAN incoming checks: builds vignettes, runs --as-cran
+          # (incl. URL checks of the built inst/doc PDFs)
+          - {os: ubuntu-latest,   r: 'devel', http-user-agent: 'release', cran: true}
 
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
@@ -45,9 +48,30 @@ jobs:
           extra-packages: any::rcmdcheck
           needs: check
 
+      - uses: r-lib/actions/setup-tinytex@v2
+        if: matrix.config.cran
+
+      - name: Install extra tools for CRAN-style check
+        if: matrix.config.cran
+        run: |
+          tlmgr install grfext ae courier listings
+          sudo apt-get update && sudo apt-get install -y poppler-utils qpdf ghostscript
+
       - uses: r-lib/actions/check-r-package@v2
-        with: 
+        if: ${{ !matrix.config.cran }}
+        with:
           upload-snapshots: true
           args: 'c("--no-manual","--ignore-vignettes")'
           build_args: 'c("--no-build-vignettes")'
+
+      - uses: r-lib/actions/check-r-package@v2
+        if: matrix.config.cran
+        env:
+          _R_CHECK_CRAN_INCOMING_: true
+          _R_CHECK_CRAN_INCOMING_REMOTE_: true
+        with:
+          upload-snapshots: true
+          args: 'c("--as-cran")'
+          build_args: 'c("--compact-vignettes=gs+qpdf")'
+          error-on: '"note"'
           
