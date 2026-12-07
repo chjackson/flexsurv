@@ -55,8 +55,10 @@ jobs:
         if: matrix.config.cran
         run: |
           # vignettes: grfext ae courier listings
-          # PDF manual (Rd.sty): inconsolata (zi4), times (psnfss), mathrsfs (jknapltx + rsfs)
-          tlmgr install grfext ae courier listings inconsolata psnfss jknapltx rsfs
+          # PDF manual (Rd.sty): inconsolata (zi4), times (psnfss), mathrsfs (jknapltx + rsfs),
+          # and makeindex for the manual's index
+          tlmgr install grfext ae courier listings inconsolata psnfss jknapltx rsfs makeindex
+          which makeindex
           sudo apt-get update && sudo apt-get install -y poppler-utils qpdf ghostscript tidy
 
       - name: Show LaTeX errors from building the PDF manual
@@ -67,6 +69,9 @@ jobs:
           if ! R CMD Rd2pdf --no-preview --batch --force --no-clean --output=manual.pdf "$GITHUB_WORKSPACE"; then
             echo "::group::LaTeX errors"
             grep -n -A8 -E '^!|LaTeX Error|not found' .Rd2pdf*/Rd2.log || true
+            echo "::endgroup::"
+            echo "::group::makeindex"
+            cd .Rd2pdf*/ && makeindex Rd2.idx; cat Rd2.ilg || true
             echo "::endgroup::"
             exit 1
           fi
