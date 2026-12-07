@@ -11,9 +11,9 @@
   prediction of transition probabilities and total length of stay for
   periods starting at times other than 0.
 
-* Robustified standard errors in weighted estimation for specific
-  parametric models (those with analytic likelihood derivatives:
-  exponential, Weibull, Gompertz and hazard spline)
+* Robustified standard errors in weighted estimation for some
+  parametric models, specifically, those with analytic likelihood
+  derivatives: exponential, Weibull, Gompertz and hazard spline.
 
 * `B` argument added to `predict.flexsurvreg()` (#197).
 
@@ -36,10 +36,12 @@
 
 * In `standsurv()`, corrections to bootstrap standard errors for
   contrasts (#227, #228), behaviour with ancillary covariates (#229,
-  #230) and weighted standardisation with all-cause hazard
-  (#231, #232).
+  #230), weighted standardisation with all-cause hazard
+  (#231, #232), and confidence intervals other than 95% (#195).
 
 * Gompertz fitting more stable near `shape=0` (#234).
+
+* Fix for `summary(...,cross=FALSE,tidy=FALSE)` (#198). 
 
 ## Documentation improvements
 
@@ -55,6 +57,8 @@
   covariate effects.
   
 * Miscellaneous minor documentation improvements.
+
+Thank you to all who have contributed code or reported issues for this version: @bitowaqr @jarbet @algoria-contributions @sciatro @bblodfon @Alebarbar @jwb133 @mikesweeting (and anyone else who reported issues via email).
 
 
 # Version 2.3.2 (2024-08-16)
