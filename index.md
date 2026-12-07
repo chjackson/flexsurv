@@ -1,7 +1,7 @@
 # flexsurv ![](reference/figures/flexsurv_hex.png)
 
-The [flexsurv](http://cran.r-project.org/package=flexsurv) R package for
-parametric survival and multi-state modelling.
+The [flexsurv](https://cran.r-project.org/package=flexsurv) R package
+for parametric survival and multi-state modelling.
 
 ## Key features
 
@@ -20,7 +20,7 @@ parametric survival and multi-state modelling.
 - Multi-state models for continuously-observed data can be defined by
   piecing together transition-specific parametric models of any kind.
   (For intermittently-observed data, see instead the
-  [msm](http://CRAN.R-project.org/package=msm) package.)
+  [msm](https://CRAN.R-project.org/package=msm) package.)
 
 ## Learn more
 
@@ -50,5 +50,5 @@ install.packages("flexsurv")
 ``` r
 
 install.packages("devtools") # if devtools not already installed
-devtools::install_github('chjackson/flexsurv-dev')
+devtools::install_github('chjackson/flexsurv')
 ```
