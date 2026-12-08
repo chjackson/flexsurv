@@ -17,7 +17,7 @@
 ## Citation
 
 Source:
-[`inst/CITATION`](https://github.com/chjackson/flexsurv/blob/master/inst/CITATION)
+[`inst/CITATION`](https://github.com/chjackson/flexsurv/blob/v2.4.0/inst/CITATION)
 
 Christopher Jackson (2016). flexsurv: A Platform for Parametric Survival
 Modeling in R. Journal of Statistical Software, 70(8), 1-33.
