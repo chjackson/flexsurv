@@ -571,7 +571,6 @@ standsurv.fn.achazard <- function(t, object, newdata, i, weighted, tr.fun, expsu
 standsurv.fn.acrmst <- function(t, object, newdata, i, rmap, ratetable, scale.ratetable, weighted, 
                    tr.fun = tr("none"), n.gauss.quad = 100){
   # Using Gauss-Legendre quadrature
-  newdata$id <- 1:dim(newdata)[1]
   gaussxw <- gauss.quad(n.gauss.quad)
   pred <- vector()
   for(j in seq_along(t)){
@@ -591,17 +590,18 @@ standsurv.fn.acrmst <- function(t, object, newdata, i, rmap, ratetable, scale.ra
 acsurv.int.fn <- function(t1, object, newdata, rmap, ratetable, scale.ratetable, weighted){
   # Relative survival
   rs <- summary(object, type = "survival", tidy = T, newdata=newdata, t=t1, ci=F)
-  rs$id <- rep(1:dim(newdata)[1],each=length(t1))
-  rs <- rs %>% left_join(newdata, by="id")
-  ## Expected survival
-  rs$t1.scale <- rs$time * scale.ratetable
+  ## Expected survival. Evaluated on newdata rather than merging newdata into rs, 
+  ## since names may clash (e.g. covariates that are also used in rmap)
+  expdata <- newdata[rep(1:dim(newdata)[1],each=length(t1)),,drop=FALSE]
+  expdata$t1.scale <- rep(t1, dim(newdata)[1]) * scale.ratetable
   rs$es <- do.call("survexp", list(formula = t1.scale~1, 
                                    rmap = rmap, method="individual.s", 
-                                   ratetable = ratetable, data=rs
+                                   ratetable = ratetable, data=expdata
   ))
   rs$levels.fct <- factor(seq_along(t))
   
   if(weighted){
+    rs$weights <- rep(newdata$`(weights)`, each=length(t1))
     rssum <- rs %>% group_by(levels.fct, time) %>% 
       summarise(acsurv = weighted.mean(.data$est*.data$es, .data$weights)) %>%
       ungroup() %>% select(-levels.fct)
@@ -616,7 +616,6 @@ acsurv.int.fn <- function(t1, object, newdata, rmap, ratetable, scale.ratetable,
 # acquantile standardisation function, for use with type "acquantile"
 standsurv.fn.acquantile <- function(t, object, newdata, i,  rmap, ratetable, scale.ratetable,
                                     weighted, tr.fun, quantiles, interval){
-  newdata$id <- 1:dim(newdata)[1]
   quantile.root.fn <- function(t, q, object, newdata, i, weighted){
       acsurv.int.fn(t, object, newdata, rmap, ratetable, scale.ratetable, weighted) - (1-q)
   }
