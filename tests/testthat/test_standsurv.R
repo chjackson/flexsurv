@@ -439,3 +439,35 @@ test_that("weighted all-cause hazards add excess and background hazards", {
       rmap=list(age=age, sex=sex, year=year), ratetable=rt, scale.ratetable=365.25))
   expect_equal(ss$at1, 0.3, tolerance=1e-6)
 })
+
+test_that("all-cause predictions use expected survival for the scenario in `at`", {
+  d <- data.frame(time=1:4, bh=.01, sex=factor(rep(c("male","female"), 2)))
+  fit <- flexsurvreg(Surv(time) ~ sex, data=d, dist="exp", bhazard=bh)
+  nd <- data.frame(agedays=c(50,60,70,80)*365.25, sex=d$sex, 
+                   year=as.Date("2010-01-01"))
+  nd_male <- transform(nd, sex=factor("male", levels=levels(sex)))
+  nd_female <- transform(nd, sex=factor("female", levels=levels(sex)))
+  ss <- function(...) suppressMessages(
+    standsurv(fit, t=c(5,10), rmap=list(age=agedays, sex=sex, year=year), 
+              ratetable=survival::survexp.us, scale.ratetable=365.25, ...))
+  at <- list(list(sex="male"), list(sex="female"))
+  for (type in c("survival","hazard")){
+    both <- ss(newdata=nd, at=at, type=type, ci=TRUE, contrast="difference")
+    male <- ss(newdata=nd_male, type=type, ci=TRUE)
+    female <- ss(newdata=nd_female, type=type, ci=TRUE)
+    expect_equal(both$at1, male$at1)
+    expect_equal(both$at2, female$at1)
+    expect_equal(both$at2_lci, female$at1_lci)
+    expect_equal(both$contrast2_1, female$at1 - male$at1)
+
+    ## the standard error doesn't depend on which scenario is the reference
+    se21 <- ss(newdata=nd, at=at, type=type, se=TRUE, contrast="difference")
+    se12 <- ss(newdata=nd, at=at, type=type, se=TRUE, contrast="difference", atreference=2)
+    expect_equal(se21$contrast2_1_se, se12$contrast1_2_se)
+
+    boot <- ss(newdata=nd, at=at, type=type, ci=TRUE, boot=TRUE, B=5, seed=1)
+    boot_female <- ss(newdata=nd_female, at=list(list(), list()), type=type, 
+                      ci=TRUE, boot=TRUE, B=5, seed=1)
+    expect_equal(boot$at2_lci, boot_female$at2_lci)
+  }
+})
