@@ -176,6 +176,12 @@ approach for forecasting (see
 Marginal all-cause survival and hazards can be calculated after fitting a
 relative survival model, which utilise the expected survival from a population
 ratetable. See Rutherford et al. (Chapter 6) for further details.
+If \code{at} fixes a variable that is used in \code{rmap} (e.g. sex), then the
+expected survival for that scenario is calculated with the variable fixed to
+the same value. A variable derived from it (e.g. age in days) has to be fixed
+in \code{at} too. To keep the expected survival of the original data, use a
+copy of the variable in \code{rmap}. The \code{expected} attribute is always
+calculated from the original data.
 }
 \examples{
 ## mean age is higher in those with smaller observed survival times 

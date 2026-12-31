@@ -31,6 +31,12 @@
 #' Marginal all-cause survival and hazards can be calculated after fitting a
 #' relative survival model, which utilise the expected survival from a population
 #' ratetable. See Rutherford et al. (Chapter 6) for further details.
+#' If \code{at} fixes a variable that is used in \code{rmap} (e.g. sex), then the
+#' expected survival for that scenario is calculated with the variable fixed to 
+#' the same value. A variable derived from it (e.g. age in days) has to be fixed
+#' in \code{at} too. To keep the expected survival of the original data, use a 
+#' copy of the variable in \code{rmap}. The \code{expected} attribute is always 
+#' calculated from the original data.
 #' 
 #'
 #' @param object Output from \code{\link{flexsurvreg}} or
@@ -323,7 +329,7 @@ standsurv <- function(object, newdata = NULL, at = list(list()), atreference = 1
   } else expsurv <- NULL
   
   ## Loop over at()
-  stand.pred.list <- dat.list <- list()
+  stand.pred.list <- dat.list <- expsurv.list <- list()
   rawsim <- NULL
   for(i in 1:length(at)){
     dat <- data
@@ -343,7 +349,12 @@ standsurv <- function(object, newdata = NULL, at = list(list()), atreference = 1
       for(j in 1:length(covnames)) dat[, covnames[j]] <- covs[j]
     } 
     dat.list[[i]] <- dat
-    predsum <- standsurv.fn(object, type = type2, newdata=dat, t=t, i=i, weighted=weighted, expsurv=expsurv,
+    ## If 'at' fixes a variable used to match to the ratetable, the individual expected
+    ## survival and hazard for this scenario differ from those in the original data
+    if(type2 %in% c("acsurvival", "achazard") && any(covnames %in% all.vars(substitute(rmap)))){
+      expsurv.list[[i]] <- expsurv.fn(t, substitute(rmap), ratetable, dat, weighted, scale.ratetable)
+    } else expsurv.list[i] <- list(expsurv)
+    predsum <- standsurv.fn(object, type = type2, newdata=dat, t=t, i=i, weighted=weighted, expsurv=expsurv.list[[i]],
                             rmap=substitute(rmap), ratetable=ratetable, scale.ratetable=scale.ratetable,
                             quantiles=quantiles, interval=interval, n.gauss.quad=n.gauss.quad)
     
@@ -353,7 +364,7 @@ standsurv <- function(object, newdata = NULL, at = list(list()), atreference = 1
         if(i==1)
           message("Calculating bootstrap standard errors / confidence intervals")      
         bootresults <- boot.standsurv(object, B, dat, i, t, type, type2, weighted, 
-                                      se, ci, cl, rawsim, predsum, expsurv,
+                                      se, ci, cl, rawsim, predsum, expsurv.list[[i]],
                                       rmap=substitute(rmap), ratetable=ratetable, scale.ratetable=scale.ratetable,
                                       quantiles=quantiles, interval=interval, n.gauss.quad=n.gauss.quad)  
         stand.pred.list[[i]] <- bootresults$stand.pred
@@ -363,7 +374,7 @@ standsurv <- function(object, newdata = NULL, at = list(list()), atreference = 1
       } else{
         if(i==1) message("Calculating standard errors / confidence intervals using delta method")
         predsum <- deltamethod.standsurv(object, newdata=dat, type2, t, i, se, ci, predsum, 
-                                         trans, cl, weighted, expsurv,
+                                         trans, cl, weighted, expsurv.list[[i]],
                                          rmap=substitute(rmap), ratetable=ratetable, 
                                          scale.ratetable=scale.ratetable,
                                          quantiles=quantiles, interval=interval, 
@@ -422,7 +433,7 @@ standsurv <- function(object, newdata = NULL, at = list(list()), atreference = 1
       for(i in cnums){
         standpred <- deltamethod.contrast.standsurv(object, dat=dat.list[[i]], dat.ref=dat.list[[atreference]],
                                        type2, t, i, atreference, se, ci, standpred, trans.contrast, 
-                                       cl, contrast, weighted, expsurv,
+                                       cl, contrast, weighted, expsurv.list[[i]], expsurv.list[[atreference]],
                                        rmap=substitute(rmap), ratetable=ratetable, scale.ratetable=scale.ratetable,
                                        quantiles=quantiles, interval=interval, n.gauss.quad=n.gauss.quad)
       }
@@ -812,7 +823,7 @@ deltamethod.standsurv <- function(object, newdata, type2, t, i, se, ci,
 #' @importFrom numDeriv grad
 deltamethod.contrast.standsurv <- function(object, dat, dat.ref,
                                type2, t, i, atreference, se, ci, predsum, 
-                               trans.contrast, cl, contrast, weighted, expsurv,
+                               trans.contrast, cl, contrast, weighted, expsurv, expsurv.ref,
                                rmap, ratetable, scale.ratetable, quantiles, interval,
                                n.gauss.quad){
   tr.fun <- tr(trans.contrast)
@@ -827,7 +838,7 @@ deltamethod.contrast.standsurv <- function(object, dat, dat.ref,
                                       rmap, ratetable, scale.ratetable, quantiles, interval,
                                       n.gauss.quad)[,2,drop=T], 
                          standsurv.fn(object, type=type2, newdata=dat.ref, t=t, i=i, 
-                                      trans="none", weighted=weighted, expsurv=expsurv,
+                                      trans="none", weighted=weighted, expsurv=expsurv.ref,
                                       rmap, ratetable, scale.ratetable, quantiles, interval,
                                       n.gauss.quad)[,2,drop=T]))
     }
@@ -839,7 +850,7 @@ deltamethod.contrast.standsurv <- function(object, dat, dat.ref,
                                       rmap, ratetable, scale.ratetable, quantiles=quantiles, 
                                       interval, n.gauss.quad)[,2,drop=T], 
                          standsurv.fn(object, type=type2, newdata=dat.ref, t=t, i=i, 
-                                      trans="none", weighted=weighted, expsurv=expsurv,
+                                      trans="none", weighted=weighted, expsurv=expsurv.ref,
                                       rmap, ratetable, scale.ratetable, quantiles=quantiles, 
                                       interval, n.gauss.quad)[,2,drop=T]))
     }
@@ -850,7 +861,7 @@ deltamethod.contrast.standsurv <- function(object, dat, dat.ref,
                                   rmap, ratetable, scale.ratetable, quantiles, interval,
                                   n.gauss.quad)[,2,drop=T],
                      standsurv.fn(object, type=type2, newdata=dat.ref, t=t, i=i, 
-                                  trans="none", weighted=weighted, expsurv=expsurv,
+                                  trans="none", weighted=weighted, expsurv=expsurv.ref,
                                   rmap, ratetable, scale.ratetable, quantiles, interval,
                                   n.gauss.quad)[,2,drop=T])
   stand.pred <- as_tibble(est) %>%
