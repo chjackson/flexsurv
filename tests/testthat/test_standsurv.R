@@ -426,6 +426,35 @@ test_that("standardization includes ancillary-only covariates", {
   expect_equal(reversed$at1, expected)
 })
 
+test_that("all-cause RMST and quantiles work whatever other columns are in newdata", {
+  d <- data.frame(time=1:4, bh=.01, sex=factor(rep(c("male","female"), 2)))
+  fit <- flexsurvreg(Surv(time) ~ sex, data=d, dist="exp", bhazard=bh,
+                     inits=c(0.2, 0.5), fixedpars=TRUE)
+  ## `sex` is both a covariate and used in rmap, `time` and `est` are common names
+  nd <- data.frame(age=c(50,60,70,80)*365.25, sex=d$sex, 
+                   year=as.Date("2010-01-01"), time=d$time, est=1)
+  ss <- function(...) suppressMessages(
+    standsurv(fit, rmap=list(age=age, sex=sex, year=year), 
+              ratetable=survival::survexp.us, scale.ratetable=365.25, ...))
+  acsurv <- function(nd) function(t) ss(newdata=nd, type="survival", t=t)$at1
+
+  expect_equal(ss(newdata=nd, type="rmst", t=5)$at1, 
+               integrate(acsurv(nd), 0, 5)$value, tolerance=1e-04)
+  med <- ss(newdata=nd, type="quantile", quantiles=0.5)$at1
+  expect_equal(acsurv(nd)(med), 0.5, tolerance=1e-04)
+
+  ## weighted standardisation
+  ndw <- nd
+  ndw[["(weights)"]] <- 1:4
+  ndw$weights <- 4:1 # not used
+  nd_expanded <- nd[rep(1:4, 1:4),]
+  expect_equal(ss(newdata=ndw, type="rmst", t=5)$at1, 
+               ss(newdata=nd_expanded, type="rmst", t=5)$at1)
+  expect_equal(ss(newdata=ndw, type="quantile", quantiles=0.5)$at1, 
+               ss(newdata=nd_expanded, type="quantile", quantiles=0.5)$at1,
+               tolerance=1e-04)
+})
+
 test_that("weighted all-cause hazards add excess and background hazards", {
   d <- data.frame(time=1:3, bh=.1)
   fit <- flexsurvreg(Surv(time) ~ 1, data=d, dist="exp", bhazard=bh,
