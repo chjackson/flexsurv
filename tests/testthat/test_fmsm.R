@@ -29,6 +29,13 @@ test_that("pfinal_fmsm", {
   expect_error(pfinal_fmsm(weim, fromstate="1"), "not found")
 })
 
+test_that("pfinal_fmsm when the starting state is not the first one", {
+  tmat3 <- rbind(c(NA,NA,NA),c(NA,NA,NA),c(1,2,NA))
+  weim3 <- fmsm("Well-BOS"=bweim[[1]], "Well-Death"=bweim[[2]], trans=tmat3)
+  expect_equal(pfinal_fmsm(weim3, fromstate="State 3")$val,
+               pfinal_fmsm(weim, fromstate="State 1")$val)
+})
+
 test_that("simfinal_fmsm",{
   set.seed(1)
   sm <- simfinal_fmsm(weim)

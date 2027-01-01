@@ -902,8 +902,9 @@ sim.fmsm <- function(x, trans=NULL, t, newdata=NULL, start=1, M=10, tvar="trans"
                 inds <- which(cur.st[todo]==i)
                 cur.t.out[inds] <- cur.t.out[inds] + next.time
                 ## if final simulated state is greater than target time, censor at target time
-                cens <- cur.t.out[inds] > t[inds]
-                cur.t.out[inds][cens] <- t[inds][cens]               
+                tmax <- t[todo][inds]
+                cens <- cur.t.out[inds] > tmax
+                cur.t.out[inds][cens] <- tmax[cens]
                 cur.st.out[inds][!cens] <- next.state[!cens]
                 done <- todo[inds][cens]
             }
@@ -1551,7 +1552,7 @@ pfinal_fmsm_noci <- function(x, newdata=NULL, fromstate, maxt=100000){
     if (length(tostates)==0) stop(sprintf("No destination states possible from state %s",fromstate))
     for (i in 1:ncovvals){
         nd <- if (is.null(newdata)) NULL else newdata[i,,drop=FALSE]
-        pm <- pmatrix.fs(x, newdata=nd, condstates=tostates, t=maxt, tidy=TRUE)[1,tostates]
+        pm <- pmatrix.fs(x, newdata=nd, condstates=tostates, t=maxt, tidy=TRUE)[match(fromstate, rownames(tmat)),tostates]
         pres[i,tostates]  <- unlist(pm)
     }
     if (!is.null(newdata)) pres <- cbind(newdata, pres)
