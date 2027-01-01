@@ -83,6 +83,15 @@ test_that("pmatrix.simfs for flexsurvreg objects",{
                pt[pt$from=="State 1" & pt$to=="State 2" & pt$t==5, "upper"])
 })
 
+test_that("sim.fmsm with a different maximum time for each individual",{
+  set.seed(1)
+  tmax <- rep(c(1, 10), 500)
+  sim <- sim.fmsm(bexp, trans=tmat, t=tmax, M=1000)
+  last <- ncol(sim$t)
+  expect_true(all(sim$t[,last] <= tmax))
+  expect_equal(sim$t[sim$st[,last] != 3, last], tmax[sim$st[,last] != 3])
+})
+
 test_that("totlos.simfs for flexsurvreg objects",{
     expect_error({
         totlos.simfs(bexp, t=5, trans=tmat, M=100)
